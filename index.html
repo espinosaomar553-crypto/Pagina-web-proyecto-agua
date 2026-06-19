@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AquaReport Chitré</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===================== NAVBAR ===================== -->
+  <nav class="navbar" id="navbar" role="navigation" aria-label="Navegación principal">
+    <div class="nav-container">
+      <a href="#inicio" class="nav-brand" aria-label="AquaReport Chitré - Inicio">
+        <div class="brand-icon"><i class="fas fa-water" aria-hidden="true"></i></div>
+        <div class="brand-text">
+          <span class="brand-main">AquaReport</span>
+          <span class="brand-sub">Chitré</span>
+        </div>
+      </a>
+
+      <ul class="nav-links" id="navLinks" role="menubar">
+        <li role="none"><a href="#inicio" class="nav-link active" role="menuitem" data-section="inicio"><i class="fas fa-home" aria-hidden="true"></i> Inicio</a></li>
+        <li role="none"><a href="#reportar" class="nav-link" role="menuitem" data-section="reportar"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> Reportar</a></li>
+        <li role="none"><a href="#mapa" class="nav-link" role="menuitem" data-section="mapa"><i class="fas fa-map-marked-alt" aria-hidden="true"></i> Mapa</a></li>
+        <li role="none"><a href="#mis-reportes" class="nav-link" role="menuitem" data-section="mis-reportes"><i class="fas fa-list-alt" aria-hidden="true"></i> Mis Reportes</a></li>
+        <li role="none"><a href="#acerca" class="nav-link" role="menuitem" data-section="acerca"><i class="fas fa-info-circle" aria-hidden="true"></i> Acerca de</a></li>
+        <li role="none"><a href="#contacto" class="nav-link" role="menuitem" data-section="contacto"><i class="fas fa-envelope" aria-hidden="true"></i> Contacto</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <div id="guestActions">
+          <button class="btn-login" onclick="openModal('loginModal')" aria-label="Iniciar sesión">
+            <i class="fas fa-sign-in-alt" aria-hidden="true"></i> Iniciar Sesión
+          </button>
+        </div>
+        <div id="userActions" style="display:none;" class="user-menu">
+          <div class="user-avatar" id="userAvatar" aria-label="Menú de usuario" tabindex="0">
+            <i class="fas fa-user-circle" aria-hidden="true"></i>
+          </div>
+          <div class="user-dropdown" id="userDropdown">
+            <span id="welcomeMsg" class="welcome-text"></span>
+            <a href="#mis-reportes" onclick="closeDropdown()"><i class="fas fa-list" aria-hidden="true"></i> Mis Reportes</a>
+            <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Cerrar Sesión</a>
+          </div>
+        </div>
+        <button class="hamburger" id="hamburger" aria-label="Abrir menú" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero" id="inicio" aria-labelledby="heroTitle">
+    <div class="hero-particles" id="heroParticles" aria-hidden="true"></div>
+    <div class="hero-content">
+      <div class="hero-badge">
+        <i class="fas fa-shield-alt" aria-hidden="true"></i> Sistema Oficial Ciudadano
+      </div>
+      <h1 class="hero-title" id="heroTitle">
+        <span class="title-main">AquaReport</span>
+        <span class="title-accent">Chitré</span>
+      </h1>
+      <p class="hero-subtitle">
+        Sistema ciudadano para el reporte de incidencias del recurso hídrico en el distrito de Chitré, Herrera
+      </p>
+      <div class="hero-cta">
+        <button class="btn-primary" onclick="requireLogin('reportar')" aria-label="Realizar un reporte">
+          <i class="fas fa-plus-circle" aria-hidden="true"></i> Realizar Reporte
+        </button>
+        <a href="#mapa" class="btn-outline" aria-label="Ver mapa de reportes">
+          <i class="fas fa-map" aria-hidden="true"></i> Ver Mapa
+        </a>
+      </div>
+      <div class="hero-stats" role="region" aria-label="Estadísticas principales">
+        <div class="stat-item">
+          <span class="stat-num" id="statTotal">0</span>
+          <span class="stat-label">Reportes Totales</span>
+        </div>
+        <div class="stat-divider" aria-hidden="true"></div>
+        <div class="stat-item">
+          <span class="stat-num" id="statPending">0</span>
+          <span class="stat-label">Pendientes</span>
+        </div>
+        <div class="stat-divider" aria-hidden="true"></div>
+        <div class="stat-item">
+          <span class="stat-num" id="statResolved">0</span>
+          <span class="stat-label">Resueltos</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="water-globe">
+        <div class="globe-inner">
+          <i class="fas fa-tint globe-icon"></i>
+          <div class="globe-rings">
+            <div class="ring r1"></div>
+            <div class="ring r2"></div>
+            <div class="ring r3"></div>
+          </div>
+        </div>
+        <div class="wave-container">
+          <svg class="wave" viewBox="0 0 400 100" preserveAspectRatio="none">
+            <path d="M0,50 C50,20 100,80 150,50 C200,20 250,80 300,50 C350,20 400,80 400,50 L400,100 L0,100 Z" fill="#00B4D8" opacity="0.4"/>
+            <path d="M0,60 C60,30 120,90 180,60 C240,30 300,90 400,60 L400,100 L0,100 Z" fill="#0077B6" opacity="0.6"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TIPOS DE INCIDENCIAS ===================== -->
+  <section class="incident-types" aria-labelledby="incidentTypesTitle">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="incidentTypesTitle">Tipos de Incidencias</h2>
+        <p>Reporta cualquier problema relacionado con el recurso hídrico en tu comunidad</p>
+      </div>
+      <div class="incidents-grid" role="list">
+        <div class="incident-card" role="listitem" tabindex="0">
+          <div class="incident-icon contamination"><i class="fas fa-skull-crossbones" aria-hidden="true"></i></div>
+          <h3>Contaminación</h3>
+          <p>Agua con olores, colores extraños o sustancias tóxicas</p>
+        </div>
+        <div class="incident-card" role="listitem" tabindex="0">
+          <div class="incident-icon leak"><i class="fas fa-tint-slash" aria-hidden="true"></i></div>
+          <h3>Fuga de Agua</h3>
+          <p>Pérdida de agua potable en tuberías o conexiones</p>
+        </div>
+        <div class="incident-card" role="listitem" tabindex="0">
+          <div class="incident-icon supply"><i class="fas fa-faucet" aria-hidden="true"></i></div>
+          <h3>Falta de Suministro</h3>
+          <p>Interrupción del servicio de agua en tu sector</p>
+        </div>
+        <div class="incident-card" role="listitem" tabindex="0">
+          <div class="incident-icon sewer"><i class="fas fa-toilet" aria-hidden="true"></i></div>
+          <h3>Alcantarillado</h3>
+          <p>Daños o desbordamientos en el sistema de alcantarillado</p>
+        </div>
+        <div class="incident-card" role="listitem" tabindex="0">
+          <div class="incident-icon pipe"><i class="fas fa-tools" aria-hidden="true"></i></div>
+          <h3>Tubería Rota</h3>
+          <p>Daños físicos en tuberías que causan pérdidas</p>
+        </div>
+        <div class="incident-card" role="listitem" tabindex="0">
+          <div class="incident-icon illegal"><i class="fas fa-ban" aria-hidden="true"></i></div>
+          <h3>Conexión Ilegal</h3>
+          <p>Tomas de agua o conexiones no autorizadas</p>
+        </div>
+        <div class="incident-card" role="listitem" tabindex="0">
+          <div class="incident-icon overflow"><i class="fas fa-water" aria-hidden="true"></i></div>
+          <h3>Desbordamiento</h3>
+          <p>Inundaciones por desbordamiento de canales o ríos</p>
+        </div>
+        <div class="incident-card" role="listitem" tabindex="0">
+          <div class="incident-icon other"><i class="fas fa-ellipsis-h" aria-hidden="true"></i></div>
+          <h3>Otro Problema</h3>
+          <p>Cualquier otro problema relacionado con el agua</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FORMULARIO DE REPORTE ===================== -->
+  <section class="report-section" id="reportar" aria-labelledby="reportTitle">
+    <div class="container">
+      <div class="section-header light">
+        <h2 id="reportTitle"><i class="fas fa-file-alt" aria-hidden="true"></i> Registrar Incidencia</h2>
+        <p>Completa el formulario para registrar tu reporte. Todos los campos son importantes.</p>
+      </div>
+
+      <div class="report-container">
+        <div class="report-form-wrapper">
+          <form id="reportForm" class="report-form" novalidate aria-label="Formulario de reporte de incidencia">
+            <!-- Reportante -->
+            <div class="form-section">
+              <h3 class="form-section-title"><i class="fas fa-user" aria-hidden="true"></i> Información del Reportante</h3>
+              <div class="form-group">
+                <label for="reporterName">Nombre del Reportante <span aria-hidden="true" class="required">*</span></label>
+                <input type="text" id="reporterName" name="reporterName" readonly placeholder="Inicia sesión para autocompletar" aria-required="true" />
+              </div>
+            </div>
+
+            <!-- Tipo e descripción -->
+            <div class="form-section">
+              <h3 class="form-section-title"><i class="fas fa-exclamation-circle" aria-hidden="true"></i> Detalles de la Incidencia</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="incidentType">Tipo de Incidencia <span aria-hidden="true" class="required">*</span></label>
+                  <select id="incidentType" name="incidentType" required aria-required="true">
+                    <option value="">-- Seleccionar tipo --</option>
+                    <option value="Contaminación del agua">Contaminación del agua</option>
+                    <option value="Fuga de agua">Fuga de agua</option>
+                    <option value="Falta de suministro">Falta de suministro</option>
+                    <option value="Alcantarillado dañado">Alcantarillado dañado</option>
+                    <option value="Tubería rota">Tubería rota</option>
+                    <option value="Conexión ilegal">Conexión ilegal</option>
+                    <option value="Desbordamiento">Desbordamiento</option>
+                    <option value="Otro">Otro</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="reportDate">Fecha de la Incidencia <span aria-hidden="true" class="required">*</span></label>
+                  <input type="date" id="reportDate" name="reportDate" required aria-required="true" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="reportDescription">Descripción Detallada <span aria-hidden="true" class="required">*</span></label>
+                <textarea id="reportDescription" name="reportDescription" rows="5" placeholder="Describe detalladamente la incidencia observada..." required aria-required="true"></textarea>
+                <span class="char-count" id="descCharCount">0 / 500</span>
+              </div>
+            </div>
+
+            <!-- Ubicación -->
+            <div class="form-section">
+              <h3 class="form-section-title"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> Ubicación</h3>
+              <div class="form-group">
+                <label for="reportLocation">Dirección / Referencia</label>
+                <input type="text" id="reportLocation" name="reportLocation" placeholder="Ej: Calle 2ª Este, barrio El Centro, Chitré" />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="reportLat">Latitud</label>
+                  <input type="text" id="reportLat" name="reportLat" placeholder="Se obtiene del mapa" readonly />
+                </div>
+                <div class="form-group">
+                  <label for="reportLng">Longitud</label>
+                  <input type="text" id="reportLng" name="reportLng" placeholder="Se obtiene del mapa" readonly />
+                </div>
+              </div>
+              <p class="map-hint"><i class="fas fa-info-circle" aria-hidden="true"></i> Haz clic en el mapa para marcar la ubicación exacta de la incidencia</p>
+              <div id="reportMapPicker" class="map-picker" role="application" aria-label="Mapa para seleccionar ubicación"></div>
+            </div>
+
+            <!-- Foto -->
+            <div class="form-section">
+              <h3 class="form-section-title"><i class="fas fa-camera" aria-hidden="true"></i> Fotografía</h3>
+              <div class="upload-area" id="uploadArea" tabindex="0" role="button" aria-label="Subir fotografía de la incidencia">
+                <input type="file" id="reportPhoto" name="reportPhoto" accept=".jpg,.jpeg,.png" aria-label="Seleccionar imagen" />
+                <div class="upload-placeholder" id="uploadPlaceholder">
+                  <i class="fas fa-cloud-upload-alt" aria-hidden="true"></i>
+                  <p>Arrastra una imagen o haz clic para seleccionar</p>
+                  <span>JPG, JPEG, PNG — Máx. 5MB</span>
+                </div>
+                <div class="upload-preview" id="uploadPreview" style="display:none;">
+                  <img id="previewImg" src="" alt="Vista previa de la fotografía de la incidencia" />
+                  <button type="button" class="remove-photo" onclick="removePhoto()" aria-label="Eliminar foto seleccionada">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn-secondary" onclick="clearForm()" aria-label="Limpiar formulario">
+                <i class="fas fa-eraser" aria-hidden="true"></i> Limpiar
+              </button>
+              <button type="submit" class="btn-primary" id="submitBtn" aria-label="Enviar reporte">
+                <i class="fas fa-paper-plane" aria-hidden="true"></i> Enviar Reporte
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== MAPA DE REPORTES ===================== -->
+  <section class="map-section" id="mapa" aria-labelledby="mapTitle">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="mapTitle"><i class="fas fa-map-marked-alt" aria-hidden="true"></i> Mapa de Reportes — Chitré</h2>
+        <p>Visualiza todas las incidencias reportadas en el distrito de Chitré</p>
+      </div>
+      <div class="map-legend" role="list" aria-label="Leyenda del mapa">
+        <div class="legend-item" role="listitem">
+          <span class="legend-dot green" aria-hidden="true"></span>
+          <span>Incidencia registrada</span>
+        </div>
+        <div class="legend-item" role="listitem">
+          <span class="legend-dot red" aria-hidden="true"></span>
+          <span>Pendiente / En revisión</span>
+        </div>
+        <div class="legend-item" role="listitem">
+          <span class="legend-dot blue" aria-hidden="true"></span>
+          <span>Resuelto</span>
+        </div>
+      </div>
+      <div id="mainMap" class="main-map" role="application" aria-label="Mapa interactivo de incidencias en Chitré"></div>
+    </div>
+  </section>
+
+  <!-- ===================== MIS REPORTES ===================== -->
+  <section class="my-reports-section" id="mis-reportes" aria-labelledby="myReportsTitle">
+    <div class="container">
+      <div class="section-header light">
+        <h2 id="myReportsTitle"><i class="fas fa-clipboard-list" aria-hidden="true"></i> Mis Reportes</h2>
+        <p>Historial de todas las incidencias que has registrado</p>
+      </div>
+
+      <div id="myReportsAuth" class="auth-required" role="alert">
+        <i class="fas fa-lock" aria-hidden="true"></i>
+        <p>Debes <a href="#" onclick="openModal('loginModal')">iniciar sesión</a> para ver tus reportes</p>
+      </div>
+
+      <div id="myReportsContent" style="display:none;">
+        <div class="reports-toolbar" role="toolbar" aria-label="Herramientas de filtrado de reportes">
+          <div class="search-box">
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <input type="text" id="searchReports" placeholder="Buscar por código o tipo..." aria-label="Buscar reportes" />
+          </div>
+          <div class="filter-group">
+            <label for="filterStatus" class="sr-only">Filtrar por estado</label>
+            <select id="filterStatus" aria-label="Filtrar por estado">
+              <option value="">Todos los estados</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="En revisión">En revisión</option>
+              <option value="Resuelto">Resuelto</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="reports-table-wrapper" role="region" aria-label="Tabla de mis reportes">
+          <table class="reports-table" aria-label="Lista de reportes">
+            <thead>
+              <tr>
+                <th scope="col">Código</th>
+                <th scope="col">Tipo de Incidencia</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="reportsTableBody"></tbody>
+          </table>
+          <div id="noReports" class="empty-state" style="display:none;" role="status">
+            <i class="fas fa-inbox" aria-hidden="true"></i>
+            <p>No tienes reportes registrados aún.</p>
+            <button class="btn-primary" onclick="scrollTo('reportar')">
+              <i class="fas fa-plus" aria-hidden="true"></i> Crear primer reporte
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PANEL ADMIN ===================== -->
+  <section class="admin-section" id="admin" style="display:none;" aria-labelledby="adminTitle">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="adminTitle"><i class="fas fa-cogs" aria-hidden="true"></i> Panel Administrativo</h2>
+        <p>Gestión completa de todos los reportes ciudadanos</p>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid" role="region" aria-label="Estadísticas del sistema">
+        <div class="stat-card total">
+          <div class="stat-icon"><i class="fas fa-database" aria-hidden="true"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="adminTotal">0</span>
+            <span class="stat-label">Total Reportes</span>
+          </div>
+        </div>
+        <div class="stat-card contamination">
+          <div class="stat-icon"><i class="fas fa-skull-crossbones" aria-hidden="true"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="adminContamination">0</span>
+            <span class="stat-label">Contaminación</span>
+          </div>
+        </div>
+        <div class="stat-card leak">
+          <div class="stat-icon"><i class="fas fa-tint-slash" aria-hidden="true"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="adminLeaks">0</span>
+            <span class="stat-label">Fugas de Agua</span>
+          </div>
+        </div>
+        <div class="stat-card pending">
+          <div class="stat-icon"><i class="fas fa-clock" aria-hidden="true"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="adminPending">0</span>
+            <span class="stat-label">Pendientes</span>
+          </div>
+        </div>
+        <div class="stat-card resolved">
+          <div class="stat-icon"><i class="fas fa-check-circle" aria-hidden="true"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="adminResolved">0</span>
+            <span class="stat-label">Resueltos</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <h3>Reportes por Tipo</h3>
+          <canvas id="chartType" aria-label="Gráfico de reportes por tipo"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Reportes por Estado</h3>
+          <canvas id="chartStatus" aria-label="Gráfico de reportes por estado"></canvas>
+        </div>
+      </div>
+
+      <!-- All reports table -->
+      <div class="admin-table-wrapper" role="region" aria-label="Todos los reportes">
+        <div class="admin-toolbar">
+          <h3><i class="fas fa-table" aria-hidden="true"></i> Todos los Reportes</h3>
+          <input type="text" id="adminSearch" placeholder="Buscar reportes..." aria-label="Buscar en todos los reportes" />
+        </div>
+        <table class="reports-table" aria-label="Tabla de todos los reportes">
+          <thead>
+            <tr>
+              <th scope="col">Código</th>
+              <th scope="col">Usuario</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">Fecha</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ACERCA DE ===================== -->
+  <section class="about-section" id="acerca" aria-labelledby="aboutTitle">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="aboutTitle"><i class="fas fa-info-circle" aria-hidden="true"></i> Acerca de AquaReport</h2>
+      </div>
+      <div class="about-grid">
+        <div class="about-text">
+          <h3>Protegiendo el Agua de Chitré</h3>
+          <p>
+            El agua es un recurso vital e irreemplazable. Chitré, como capital de la provincia de Herrera, 
+            enfrenta retos en la gestión y conservación del recurso hídrico que requieren la participación 
+            activa de todos sus ciudadanos.
+          </p>
+          <p>
+            AquaReport Chitré es una plataforma digital que facilita la comunicación entre los ciudadanos 
+            y las autoridades responsables del mantenimiento del sistema hídrico, permitiendo reportar 
+            incidencias de forma rápida, documentada y georreferenciada.
+          </p>
+          <div class="about-benefits" role="list" aria-label="Beneficios del sistema">
+            <div class="benefit-item" role="listitem">
+              <i class="fas fa-bolt" aria-hidden="true"></i>
+              <div>
+                <strong>Respuesta Rápida</strong>
+                <p>Las autoridades reciben los reportes en tiempo real</p>
+              </div>
+            </div>
+            <div class="benefit-item" role="listitem">
+              <i class="fas fa-map-pin" aria-hidden="true"></i>
+              <div>
+                <strong>Geolocalización Precisa</strong>
+                <p>Cada reporte incluye coordenadas exactas</p>
+              </div>
+            </div>
+            <div class="benefit-item" role="listitem">
+              <i class="fas fa-users" aria-hidden="true"></i>
+              <div>
+                <strong>Participación Ciudadana</strong>
+                <p>La comunidad como actor activo en la conservación</p>
+              </div>
+            </div>
+            <div class="benefit-item" role="listitem">
+              <i class="fas fa-history" aria-hidden="true"></i>
+              <div>
+                <strong>Seguimiento Transparente</strong>
+                <p>Monitorea el estado de tus reportes en tiempo real</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="about-visual" aria-hidden="true">
+          <div class="about-card-stack">
+            <div class="about-card c1">
+              <i class="fas fa-tint"></i>
+              <span>Protección Hídrica</span>
+            </div>
+            <div class="about-card c2">
+              <i class="fas fa-city"></i>
+              <span>Chitré Sostenible</span>
+            </div>
+            <div class="about-card c3">
+              <i class="fas fa-leaf"></i>
+              <span>Ambiente Sano</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CONTACTO ===================== -->
+  <section class="contact-section" id="contacto" aria-labelledby="contactTitle">
+    <div class="container">
+      <div class="section-header light">
+        <h2 id="contactTitle"><i class="fas fa-envelope" aria-hidden="true"></i> Contacto</h2>
+        <p>¿Tienes dudas o necesitas ayuda? Contáctanos</p>
+      </div>
+      <div class="contact-grid">
+        <div class="contact-info">
+          <div class="contact-item">
+            <div class="contact-icon"><i class="fas fa-phone" aria-hidden="true"></i></div>
+            <div>
+              <strong>Teléfono</strong>
+              <p>(507) 996-0000</p>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon"><i class="fas fa-envelope" aria-hidden="true"></i></div>
+            <div>
+              <strong>Correo Institucional</strong>
+              <p>info@aquareportchitre.gob.pa</p>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></div>
+            <div>
+              <strong>Dirección</strong>
+              <p>Calle Manuel María Tejada Roca,<br>Chitré, Herrera, Panamá</p>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon"><i class="fas fa-clock" aria-hidden="true"></i></div>
+            <div>
+              <strong>Horario de Atención</strong>
+              <p>Lun–Vie: 8:00am – 4:00pm</p>
+            </div>
+          </div>
+        </div>
+        <form class="contact-form" id="contactForm" novalidate aria-label="Formulario de contacto">
+          <div class="form-group">
+            <label for="contactName">Nombre Completo</label>
+            <input type="text" id="contactName" placeholder="Tu nombre completo" required aria-required="true" />
+          </div>
+          <div class="form-group">
+            <label for="contactEmail">Correo Electrónico</label>
+            <input type="email" id="contactEmail" placeholder="tucorreo@ejemplo.com" required aria-required="true" />
+          </div>
+          <div class="form-group">
+            <label for="contactMessage">Mensaje</label>
+            <textarea id="contactMessage" rows="5" placeholder="Escribe tu mensaje aquí..." required aria-required="true"></textarea>
+          </div>
+          <button type="submit" class="btn-primary" aria-label="Enviar mensaje de contacto">
+            <i class="fas fa-paper-plane" aria-hidden="true"></i> Enviar Mensaje
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="brand-icon"><i class="fas fa-water" aria-hidden="true"></i></div>
+          <h3>AquaReport Chitré</h3>
+          <p>Sistema ciudadano para el reporte y gestión de incidencias del recurso hídrico en el distrito de Chitré.</p>
+        </div>
+        <div class="footer-links">
+          <h4>Navegación</h4>
+          <ul>
+            <li><a href="#inicio">Inicio</a></li>
+            <li><a href="#reportar">Reportar Incidencia</a></li>
+            <li><a href="#mapa">Mapa de Reportes</a></li>
+            <li><a href="#mis-reportes">Mis Reportes</a></li>
+          </ul>
+        </div>
+        <div class="footer-links">
+          <h4>Información</h4>
+          <ul>
+            <li><a href="#acerca">Acerca de</a></li>
+            <li><a href="#contacto">Contacto</a></li>
+            <li><a href="#" onclick="openModal('loginModal')">Iniciar Sesión</a></li>
+            <li><a href="#" onclick="openModal('registerModal')">Registrarse</a></li>
+          </ul>
+        </div>
+        <div class="footer-emergency">
+          <h4>Emergencias Hídricas</h4>
+          <p class="emergency-num"><i class="fas fa-phone-alt" aria-hidden="true"></i> (507) 996-0000</p>
+          <p>Disponible 24/7 para emergencias</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 AquaReport Chitré. Desarrollado para la ciudadanía de Chitré, Herrera, Panamá.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== MODALES ===================== -->
+
+  <!-- Modal Login -->
+  <div class="modal-overlay" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('loginModal')" aria-label="Cerrar modal">
+        <i class="fas fa-times" aria-hidden="true"></i>
+      </button>
+      <div class="modal-header">
+        <div class="modal-icon"><i class="fas fa-sign-in-alt" aria-hidden="true"></i></div>
+        <h2 id="loginTitle">Iniciar Sesión</h2>
+      </div>
+      <form id="loginForm" class="modal-form" novalidate aria-label="Formulario de inicio de sesión">
+        <div class="form-group">
+          <label for="loginEmail">Correo Electrónico</label>
+          <input type="email" id="loginEmail" placeholder="tucorreo@ejemplo.com" required aria-required="true" autocomplete="email" />
+        </div>
+        <div class="form-group password-group">
+          <label for="loginPassword">Contraseña</label>
+          <input type="password" id="loginPassword" placeholder="Tu contraseña" required aria-required="true" autocomplete="current-password" />
+          <button type="button" class="toggle-pw" onclick="togglePassword('loginPassword')" aria-label="Mostrar/ocultar contraseña">
+            <i class="fas fa-eye" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div id="loginError" class="form-error" role="alert" aria-live="polite"></div>
+        <button type="submit" class="btn-primary full" aria-label="Iniciar sesión">
+          <i class="fas fa-sign-in-alt" aria-hidden="true"></i> Iniciar Sesión
+        </button>
+        <p class="modal-switch">¿No tienes cuenta? <a href="#" onclick="switchModal('loginModal','registerModal')">Regístrate aquí</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Registro -->
+  <div class="modal-overlay" id="registerModal" role="dialog" aria-modal="true" aria-labelledby="registerTitle">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('registerModal')" aria-label="Cerrar modal">
+        <i class="fas fa-times" aria-hidden="true"></i>
+      </button>
+      <div class="modal-header">
+        <div class="modal-icon"><i class="fas fa-user-plus" aria-hidden="true"></i></div>
+        <h2 id="registerTitle">Crear Cuenta</h2>
+      </div>
+      <form id="registerForm" class="modal-form" novalidate aria-label="Formulario de registro">
+        <div class="form-group">
+          <label for="regName">Nombre Completo</label>
+          <input type="text" id="regName" placeholder="Tu nombre completo" required aria-required="true" autocomplete="name" />
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Correo Electrónico</label>
+          <input type="email" id="regEmail" placeholder="tucorreo@ejemplo.com" required aria-required="true" autocomplete="email" />
+        </div>
+        <div class="form-group password-group">
+          <label for="regPassword">Contraseña</label>
+          <input type="password" id="regPassword" placeholder="Mínimo 8 caracteres" required aria-required="true" autocomplete="new-password" />
+          <button type="button" class="toggle-pw" onclick="togglePassword('regPassword')" aria-label="Mostrar/ocultar contraseña">
+            <i class="fas fa-eye" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="form-group password-group">
+          <label for="regConfirm">Confirmar Contraseña</label>
+          <input type="password" id="regConfirm" placeholder="Repite tu contraseña" required aria-required="true" autocomplete="new-password" />
+          <button type="button" class="toggle-pw" onclick="togglePassword('regConfirm')" aria-label="Mostrar/ocultar contraseña">
+            <i class="fas fa-eye" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="password-strength" id="pwStrength" aria-live="polite">
+          <div class="strength-bar">
+            <div class="strength-fill" id="strengthFill"></div>
+          </div>
+          <span id="strengthLabel"></span>
+        </div>
+        <div id="registerError" class="form-error" role="alert" aria-live="polite"></div>
+        <button type="submit" class="btn-primary full" aria-label="Crear cuenta">
+          <i class="fas fa-user-plus" aria-hidden="true"></i> Crear Cuenta
+        </button>
+        <p class="modal-switch">¿Ya tienes cuenta? <a href="#" onclick="switchModal('registerModal','loginModal')">Inicia sesión</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Éxito Reporte -->
+  <div class="modal-overlay" id="successModal" role="dialog" aria-modal="true" aria-labelledby="successTitle">
+    <div class="modal modal-success">
+      <div class="success-animation">
+        <div class="success-circle">
+          <i class="fas fa-check" aria-hidden="true"></i>
+        </div>
+      </div>
+      <h2 id="successTitle">¡Reporte Enviado!</h2>
+      <p>Tu incidencia ha sido registrada exitosamente.</p>
+      <div class="success-code">
+        <span>Código de Reporte</span>
+        <strong id="reportCodeDisplay" aria-live="polite"></strong>
+      </div>
+      <p class="success-hint">Guarda este código para hacer seguimiento de tu reporte en "Mis Reportes".</p>
+      <button class="btn-primary" onclick="closeModal('successModal')" aria-label="Cerrar mensaje de éxito">
+        <i class="fas fa-check" aria-hidden="true"></i> Entendido
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Detalle Reporte -->
+  <div class="modal-overlay" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal modal-detail">
+      <button class="modal-close" onclick="closeModal('detailModal')" aria-label="Cerrar detalle">
+        <i class="fas fa-times" aria-hidden="true"></i>
+      </button>
+      <h2 id="detailTitle" class="detail-title">Detalle del Reporte</h2>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast" class="toast" role="alert" aria-live="assertive" aria-atomic="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
